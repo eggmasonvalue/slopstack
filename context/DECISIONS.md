@@ -170,3 +170,33 @@ restore affordance and one-item replacement rule preserve the popup's
 single-drop purpose without turning it into a clipboard manager.
 
 Status: active
+
+## 2026-12-26 — Render DropSlop as a localized frosted-glass floating window
+
+Context: `DropSlopActivity` previously ran as a fullscreen transparent window
+(`windowIsFloating="false"`) with a nearly opaque (`0.97f`) dark-only card
+positioned via Compose `Modifier.offset`. Applying
+`window.setBackgroundBlurRadius(...)` on a fullscreen window blurs the entire
+underlying app, while `blurBehindRadius` blurs everything outside the card.
+
+Decision: Configure `Theme.DropSlop.Popup` as a floating window
+(`windowIsFloating="true"`, `windowElevation="0dp"`,
+`windowCloseOnTouchOutside="true"`) sized to the popup card (`max 520.dp` ×
+`WRAP_CONTENT`), apply `window.setBackgroundBlurRadius(120)` under a rounded
+`surfaceContainerHigh` tint (`0.74f` when
+`WindowInfo.isCrossWindowBlurEnabled` is true, `0.97f` fallback otherwise) with
+an AGSL rim border, and drag by updating `WindowManager.LayoutParams.x/y`
+clamped to the visible display frame. Follow system light/dark dynamic color
+and drive enter/exit transitions in Compose (`CapturedAnimatedVisibility` +
+`MotionScheme.expressive()`) instead of legacy XML window animations. Keep the
+fullscreen `Modifier.offset` path behind `localizedGlassHost = false` so
+`DropSlopPopupTest` continues to exercise drag and state restoration in a
+standard test activity.
+
+Tradeoff: Window-level dragging relies on `WindowManager.LayoutParams` updates
+rather than purely in-composition offsets, and Compose UI tests verify the
+in-composition drag path rather than the window manager itself. In exchange,
+only the pixels directly beneath the card are blurred—matching Android 17's
+floating panels without dimming or obscuring the destination app.
+
+Status: active
