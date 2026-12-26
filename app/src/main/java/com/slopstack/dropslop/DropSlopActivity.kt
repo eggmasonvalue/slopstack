@@ -130,8 +130,8 @@ private const val WINDOW_CORNER_DP = 28
 
 private const val GLASS_RIM_AGSL = """
     uniform float2 resolution;
-    uniform half4 topColor;
-    uniform half4 bottomColor;
+    layout(color) uniform half4 topColor;
+    layout(color) uniform half4 bottomColor;
     half4 main(float2 coord) {
         float2 uv = coord / max(resolution, float2(1.0));
         float diag = clamp(uv.x * 0.35 + uv.y * 0.65, 0.0, 1.0);
